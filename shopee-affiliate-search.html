@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopDeal – Tìm kiếm & Mua sắm Shopee</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --orange:       #EE4D2D;
+  --orange-dark:  #C73B1D;
+  --orange-light: #FF7337;
+  --orange-pale:  #FFF3F0;
+  --bg:           #F5F5F5;
+  --white:        #FFFFFF;
+  --text:         #212121;
+  --muted:        #757575;
+  --border:       #E0E0E0;
+  --green:        #27ae60;
+  --radius:       12px;
+  --shadow:       0 2px 12px rgba(0,0,0,0.08);
+  --shadow-hover: 0 8px 28px rgba(238,77,45,0.18);
+}
+
+body {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+nav {
+  background: var(--orange);
+  height: 58px;
+  padding: 0 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 2px 10px rgba(200,60,30,.35);
+}
+.nav-logo {
+  color: #fff; font-weight: 800; font-size: 1.2rem;
+  letter-spacing: -.02em; cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: .4rem;
+}
+.nav-logo span { font-weight: 300; opacity: .8; }
+.nav-actions { display: flex; gap: .5rem; }
+.nav-btn {
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.35);
+  color: #fff; padding: .38rem .9rem;
+  border-radius: 6px; cursor: pointer;
+  font-family: inherit; font-size: .78rem; font-weight: 500;
+  transition: background .2s;
+}
+.nav-btn:hover { background: rgba(255,255,255,.3); }
+.nav-btn.solid { background: #fff; color: var(--orange); border-color: #fff; }
+.nav-btn.solid:hover { background: #f5f5f5; }
+
+/* ── PAGES ── */
+.page { display: none; animation: pageIn .3s ease; }
+.page.active { display: block; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ══════════ HERO ══════════ */
+.hero {
+  background: linear-gradient(140deg, var(--orange-dark) 0%, var(--orange-light) 100%);
+  padding: 2.8rem 1.5rem 5rem;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 0; right: 0;
+  height: 40px;
+  background: var(--bg);
+  clip-path: ellipse(55% 100% at 50% 100%);
+}
+.hero-eyebrow {
+  display: inline-block;
+  background: rgba(255,255,255,.2);
+  color: #fff; border: 1px solid rgba(255,255,255,.35);
+  font-size: .7rem; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; padding: .3rem .9rem;
+  border-radius: 20px; margin-bottom: 1rem;
+}
+.hero-title {
+  color: #fff;
+  font-size: clamp(1.6rem, 5vw, 2.5rem);
+  font-weight: 800; line-height: 1.15;
+  margin-bottom: .5rem;
+}
+.hero-sub { color: rgba(255,255,255,.82); font-size: .92rem; margin-bottom: 1.8rem; }
+
+.search-wrap {
+  max-width: 640px; margin: 0 auto;
+  display: flex; border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(0,0,0,.18);
+}
+.search-input {
+  flex: 1; padding: .9rem 1.2rem;
+  font-family: inherit; font-size: 1rem;
+  border: none; outline: none; color: var(--text);
+}
+.search-btn {
+  background: var(--orange-dark); color: #fff;
+  border: none; cursor: pointer;
+  padding: .9rem 1.5rem;
+  font-family: inherit; font-size: .95rem; font-weight: 700;
+  white-space: nowrap;
+  transition: background .2s, transform .1s;
+  display: flex; align-items: center; gap: .4rem;
+}
+.search-btn:hover { background: #a83018; }
+.search-btn:active { transform: scale(.97); }
+
+.tags-row {
+  max-width: 640px; margin: 1rem auto 0;
+  display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center;
+}
+.tag {
+  background: rgba(255,255,255,.18);
+  color: #fff; border: 1px solid rgba(255,255,255,.35);
+  padding: .28rem .75rem; border-radius: 20px;
+  font-size: .75rem; cursor: pointer;
+  transition: background .2s;
+}
+.tag:hover { background: rgba(255,255,255,.32); }
+
+/* ══════════ MAIN ══════════ */
+.main {
+  max-width: 980px; margin: -2.5rem auto 0;
+  padding: 0 1rem 4rem;
+  position: relative; z-index: 1;
+}
+
+/* ══════════ RESULT PANEL ══════════ */
+#results-panel { display: none; margin-bottom: 2rem; }
+#results-panel.visible { display: block; }
+
+.results-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem; flex-wrap: wrap; gap: .5rem;
+}
+.results-kw { font-weight: 700; font-size: 1rem; }
+.results-kw em { color: var(--orange); font-style: normal; }
+.clear-btn {
+  background: none; border: 1px solid var(--border);
+  border-radius: 6px; padding: .3rem .75rem;
+  font-family: inherit; font-size: .75rem;
+  color: var(--muted); cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.clear-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: .9rem;
+  margin-bottom: 1.2rem;
+}
+.product-card {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+  text-decoration: none; color: inherit;
+  display: flex; flex-direction: column;
+  transition: box-shadow .25s, transform .25s, border-color .25s;
+  cursor: pointer;
+}
+.product-card:hover {
+  border-color: var(--orange);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-3px);
+}
+.prod-img {
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, #fef3f0, #f5e8e5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3.2rem; position: relative;
+}
+.prod-badge {
+  position: absolute; top: 6px; right: 6px;
+  background: var(--orange); color: #fff;
+  font-size: .58rem; font-weight: 700;
+  padding: 2px 5px; border-radius: 4px; letter-spacing: .04em;
+}
+.prod-body { padding: .65rem .7rem; flex: 1; display: flex; flex-direction: column; }
+.prod-name {
+  font-size: .78rem; font-weight: 500; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; flex: 1; margin-bottom: .4rem;
+}
+.prod-price { color: var(--orange); font-weight: 700; font-size: .92rem; }
+.prod-sold { font-size: .68rem; color: var(--muted); margin-top: 2px; }
+
+.cta-box {
+  background: #fff;
+  border: 2px solid var(--orange);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; gap: .8rem;
+}
+.cta-box h3 { font-size: 1rem; font-weight: 700; }
+.cta-box p { font-size: .82rem; color: var(--muted); max-width: 420px; }
+.shopee-btn {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: var(--orange); color: #fff;
+  padding: .8rem 2rem; border-radius: 8px;
+  font-family: inherit; font-size: .95rem; font-weight: 700;
+  text-decoration: none; border: none; cursor: pointer;
+  transition: background .2s, transform .15s;
+  box-shadow: 0 4px 14px rgba(238,77,45,.35);
+}
+.shopee-btn:hover { background: var(--orange-dark); transform: translateY(-1px); }
+.aff-tag {
+  font-size: .68rem; color: var(--muted);
+  display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; justify-content: center;
+}
+.aff-tag a { color: var(--orange); text-decoration: none; word-break: break-all; }
+.aff-tag a:hover { text-decoration: underline; }
+
+/* ══════════ CATEGORIES ══════════ */
+.section-head {
+  font-size: 1rem; font-weight: 700; margin-bottom: .9rem;
+  display: flex; align-items: center; gap: .5rem;
+}
+.section-head::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: .75rem; margin-bottom: 3rem;
+}
+.cat-card {
+  background: #fff; border-radius: var(--radius);
+  padding: 1.1rem .8rem; text-align: center;
+  cursor: pointer; border: 2px solid transparent;
+  box-shadow: var(--shadow); transition: all .22s ease;
+}
+.cat-card:hover {
+  border-color: var(--orange);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+.cat-icon { font-size: 2rem; display: block; margin-bottom: .35rem; }
+.cat-name { font-size: .75rem; font-weight: 600; }
+
+/* ══════════ SETTINGS ══════════ */
+.settings-wrap {
+  max-width: 580px; margin: 2rem auto 4rem; padding: 0 1rem;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.card {
+  background: #fff; border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.card-head {
+  background: linear-gradient(135deg, var(--orange), var(--orange-light));
+  padding: 1.3rem 1.5rem; color: #fff;
+}
+.card-head h2 { font-size: 1.1rem; font-weight: 800; }
+.card-head p { font-size: .8rem; opacity: .85; margin-top: .2rem; line-height: 1.5; }
+.card-body { padding: 1.5rem; }
+
+.field { margin-bottom: 1.3rem; }
+.field:last-child { margin-bottom: 0; }
+label { display: block; font-weight: 600; font-size: .82rem; margin-bottom: .25rem; }
+.hint { font-size: .72rem; color: var(--muted); margin-bottom: .4rem; }
+.hint code { background: #f5f5f5; padding: 1px 5px; border-radius: 4px; font-size: .8rem; }
+input[type=text], input[type=url] {
+  width: 100%; padding: .68rem 1rem;
+  border: 1.5px solid var(--border); border-radius: 8px;
+  font-family: inherit; font-size: .88rem; outline: none;
+  transition: border-color .2s;
+}
+input:focus { border-color: var(--orange); }
+
+.preview {
+  background: var(--orange-pale);
+  border: 1px solid rgba(238,77,45,.22);
+  border-radius: 8px; padding: .7rem 1rem;
+  font-size: .75rem; margin-top: .45rem;
+  line-height: 1.5; min-height: 2.6rem;
+}
+.preview.idle { color: var(--muted); background: #f9f9f9; border-color: var(--border); }
+.preview.ok { color: #1a5c2e; background: #eafaf1; border-color: #a9dfbf; }
+.preview.warn { color: #7d4e00; background: #fff8e1; border-color: #ffe082; }
+
+.save-btn {
+  width: 100%; padding: .8rem;
+  background: var(--orange); color: #fff;
+  border: none; border-radius: 8px;
+  font-family: inherit; font-size: .95rem; font-weight: 700;
+  cursor: pointer; transition: background .2s; margin-top: 1.3rem;
+}
+.save-btn:hover { background: var(--orange-dark); }
+
+.success-msg {
+  display: none; text-align: center;
+  background: #eafaf1; border: 1px solid #a9dfbf;
+  border-radius: 8px; padding: .65rem 1rem;
+  font-size: .8rem; color: var(--green); font-weight: 600;
+  margin-top: .8rem;
+}
+.success-msg.show { display: block; }
+
+.howto-head {
+  padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);
+  font-weight: 700; font-size: .9rem;
+}
+.howto-body { padding: 1.2rem 1.5rem; }
+.step { display: flex; gap: .8rem; margin-bottom: .9rem; }
+.step:last-child { margin-bottom: 0; }
+.step-n {
+  width: 26px; height: 26px; min-width: 26px;
+  background: var(--orange); color: #fff; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .72rem; font-weight: 700;
+}
+.step-t { font-size: .8rem; line-height: 1.6; padding-top: 3px; }
+.step-t strong { color: var(--orange); }
+.step-t code { background: #f5f5f5; border-radius: 4px; padding: .1rem .4rem; font-size: .78rem; }
+
+/* STATUS BAR */
+.status-bar {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .72rem; padding: .45rem 1rem;
+  background: var(--orange-pale);
+  border-bottom: 1px solid rgba(238,77,45,.18);
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.dot.green { background: var(--green); }
+.dot.amber { background: #e67e22; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 1.5rem; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #222; color: #fff;
+  padding: .65rem 1.4rem; border-radius: 8px;
+  font-size: .82rem; font-weight: 500;
+  z-index: 999; transition: transform .35s ease;
+  white-space: nowrap; pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 480px) {
+  .products-grid { grid-template-columns: repeat(2, 1fr); }
+  .cat-grid { grid-template-columns: repeat(3, 1fr); }
+  nav { padding: 0 1rem; }
+  .hero { padding: 2rem 1rem 4.5rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">🛒 Shop<span>Deal</span></div>
+  <div class="nav-actions">
+    <button class="nav-btn" onclick="showPage('home')">🔍 Tìm kiếm</button>
+    <button class="nav-btn solid" onclick="showPage('settings')">⚙️ Cài đặt</button>
+  </div>
+</nav>
+
+<!-- ══ HOME ══ -->
+<div class="page active" id="page-home">
+
+  <div class="status-bar" id="status-bar">
+    <div class="dot amber" id="sdot"></div>
+    <span id="stext">Chưa cài link affiliate — vào ⚙️ Cài đặt để thiết lập</span>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Shopee Affiliate Search</div>
+    <h1 class="hero-title">🛍️ Tìm sản phẩm,<br>mua ngay với giá tốt nhất</h1>
+    <p class="hero-sub">Tìm kiếm hàng triệu sản phẩm trên Shopee Việt Nam</p>
+    <div class="search-wrap">
+      <input id="search-input" class="search-input" type="text"
+        placeholder="VD: tai nghe bluetooth, son môi, áo thun nam..."
+        autocomplete="off"
+        onkeydown="if(event.key==='Enter') doSearch()">
+      <button class="search-btn" onclick="doSearch()">🔍 Tìm ngay</button>
+    </div>
+    <div class="tags-row">
+      <span class="tag" onclick="quickSearch('áo thun nam')">áo thun nam</span>
+      <span class="tag" onclick="quickSearch('tai nghe bluetooth')">tai nghe bluetooth</span>
+      <span class="tag" onclick="quickSearch('son môi')">son môi</span>
+      <span class="tag" onclick="quickSearch('bàn phím cơ')">bàn phím cơ</span>
+      <span class="tag" onclick="quickSearch('giày thể thao')">giày thể thao</span>
+      <span class="tag" onclick="quickSearch('đồng hồ nam')">đồng hồ nam</span>
+      <span class="tag" onclick="quickSearch('balo laptop')">balo laptop</span>
+      <span class="tag" onclick="quickSearch('kem dưỡng da')">kem dưỡng da</span>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <div id="results-panel">
+      <div class="results-bar">
+        <div class="results-kw" id="results-kw"></div>
+        <button class="clear-btn" onclick="clearResults()">✕ Xóa</button>
+      </div>
+      <div class="products-grid" id="products-grid"></div>
+      <div class="cta-box">
+        <div style="font-size:2.2rem">🛒</div>
+        <h3>Xem đầy đủ kết quả trên Shopee</h3>
+        <p>Nhấn để mở Shopee và xem hàng trăm sản phẩm — giá tốt, freeship, chính hãng</p>
+        <a id="shopee-btn" href="#" target="_blank" class="shopee-btn">Mua trên Shopee →</a>
+        <div class="aff-tag">🔗 Affiliate link: <a id="aff-disp" href="#" target="_blank"></a></div>
+      </div>
+    </div>
+
+    <div class="section-head">📦 Danh mục phổ biến</div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="quickSearch('điện thoại smartphone')"><span class="cat-icon">📱</span><div class="cat-name">Điện thoại</div></div>
+      <div class="cat-card" onclick="quickSearch('laptop máy tính xách tay')"><span class="cat-icon">💻</span><div class="cat-name">Laptop</div></div>
+      <div class="cat-card" onclick="quickSearch('tai nghe bluetooth')"><span class="cat-icon">🎧</span><div class="cat-name">Tai nghe</div></div>
+      <div class="cat-card" onclick="quickSearch('thời trang nam')"><span class="cat-icon">👔</span><div class="cat-name">Thời trang Nam</div></div>
+      <div class="cat-card" onclick="quickSearch('thời trang nữ váy đầm')"><span class="cat-icon">👗</span><div class="cat-name">Thời trang Nữ</div></div>
+      <div class="cat-card" onclick="quickSearch('mỹ phẩm làm đẹp')"><span class="cat-icon">💄</span><div class="cat-name">Làm đẹp</div></div>
+      <div class="cat-card" onclick="quickSearch('giày dép thể thao')"><span class="cat-icon">👟</span><div class="cat-name">Giày dép</div></div>
+      <div class="cat-card" onclick="quickSearch('đồng hồ nam nữ')"><span class="cat-icon">⌚</span><div class="cat-name">Đồng hồ</div></div>
+      <div class="cat-card" onclick="quickSearch('túi xách balo')"><span class="cat-icon">👜</span><div class="cat-name">Túi & Balo</div></div>
+      <div class="cat-card" onclick="quickSearch('đồ gia dụng nhà bếp')"><span class="cat-icon">🍳</span><div class="cat-name">Gia dụng</div></div>
+      <div class="cat-card" onclick="quickSearch('đồ chơi trẻ em')"><span class="cat-icon">🧸</span><div class="cat-name">Đồ chơi</div></div>
+      <div class="cat-card" onclick="quickSearch('dụng cụ thể thao gym')"><span class="cat-icon">🏋️</span><div class="cat-name">Thể thao</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ SETTINGS ══ -->
+<div class="page" id="page-settings">
+  <div class="settings-wrap">
+
+    <div class="card">
+      <div class="card-head">
+        <h2>⚙️ Cài đặt Affiliate Link</h2>
+        <p>Điền link Shopee Affiliate của bạn — mọi lượt click của khách sẽ đi qua link này và bạn nhận hoa hồng</p>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label>🔗 Link Affiliate Shopee của bạn <span style="color:var(--orange)">*</span></label>
+          <div class="hint">Dạng: <code>https://s.shopee.vn/xxxxxxxxxx</code></div>
+          <input type="url" id="inp-aff"
+            placeholder="https://s.shopee.vn/1Lc0oMTTDk"
+            oninput="updatePreview()">
+          <div class="preview idle" id="link-preview">Dán link affiliate của bạn vào ô trên</div>
+        </div>
+        <div class="field">
+          <label>🏷️ Tên trang web <span style="color:var(--muted);font-weight:400">(tùy chọn)</span></label>
+          <div class="hint">Hiển thị trên tiêu đề — mặc định: ShopDeal</div>
+          <input type="text" id="inp-name" placeholder="VD: MuaSắmVN, DealHot..." maxlength="30">
+        </div>
+        <button class="save-btn" onclick="saveSettings()">💾 Lưu cài đặt</button>
+        <div class="success-msg" id="save-success">✅ Đã lưu! Link affiliate đã được cập nhật thành công.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="howto-head">📖 Cách lấy link Shopee Affiliate (s.shopee.vn)</div>
+      <div class="howto-body">
+        <div class="step"><div class="step-n">1</div><div class="step-t">Truy cập <strong>affiliate.shopee.vn</strong> → đăng nhập tài khoản của bạn</div></div>
+        <div class="step"><div class="step-n">2</div><div class="step-t">Vào <strong>"Công cụ" → "Tạo link liên kết"</strong></div></div>
+        <div class="step"><div class="step-n">3</div><div class="step-t">Dán URL Shopee bất kỳ vào ô (VD: <code>https://shopee.vn</code>) rồi nhấn Tạo link</div></div>
+        <div class="step"><div class="step-n">4</div><div class="step-t">Copy link dạng <code>https://s.shopee.vn/xxxxxxxxxx</code> được sinh ra</div></div>
+        <div class="step"><div class="step-n">5</div><div class="step-t">Dán vào ô bên trên → Lưu → mọi click từ khách đều tính hoa hồng cho bạn 🎉</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="howto-head">⚙️ Cơ chế hoạt động</div>
+      <div class="howto-body" style="font-size:.8rem;line-height:1.8">
+        <p style="margin-bottom:.6rem">Khi khách tìm kiếm và nhấn <strong style="color:var(--orange)">"Mua trên Shopee"</strong>, họ được chuyển đến Shopee qua link affiliate của bạn.</p>
+        <p style="margin-bottom:.6rem">Shopee sẽ ghi nhận tracking session — mọi đơn hàng phát sinh trong phiên đó đều tính hoa hồng cho bạn.</p>
+        <p style="color:var(--muted);font-style:italic;font-size:.75rem">💡 Mẹo: Dùng link affiliate trỏ vào trang chủ Shopee hoặc danh mục lớn để tracking toàn bộ phiên mua sắm, không chỉ 1 sản phẩm.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'shopdeal_v2';
+let cfg = { affLink: '', siteName: '' };
+try { const s = localStorage.getItem(KEY); if (s) cfg = {...cfg, ...JSON.parse(s)}; } catch(_) {}
+
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  if (p === 'settings') populateForm();
+  refreshStatus();
+}
+
+function refreshStatus() {
+  const dot  = document.getElementById('sdot');
+  const text = document.getElementById('stext');
+  if (!dot) return;
+  if (cfg.affLink) {
+    dot.className = 'dot green';
+    text.textContent = '✅ Affiliate link: ' + cfg.affLink;
+  } else {
+    dot.className = 'dot amber';
+    text.textContent = 'Chưa cài link affiliate — vào ⚙️ Cài đặt để thiết lập';
+  }
+}
+
+// Build the affiliate URL
+// s.shopee.vn links are short links that already carry your tracking ID.
+// We pass the keyword as sub_id so you can see which keywords drive sales.
+function buildUrl(kw) {
+  const base = cfg.affLink || 'https://shopee.vn/search?keyword=' + encodeURIComponent(kw);
+  if (!cfg.affLink) return base;
+  const sep = base.includes('?') ? '&' : '?';
+  return base + sep + 'sub_id=' + encodeURIComponent(kw);
+}
+
+function doSearch() {
+  const q = document.getElementById('search-input').value.trim();
+  if (!q) { showToast('⚠️ Nhập từ khóa tìm kiếm trước!'); return; }
+  render(q);
+}
+
+function quickSearch(q) {
+  document.getElementById('search-input').value = q;
+  render(q);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function clearResults() {
+  document.getElementById('results-panel').style.display = 'none';
+  document.getElementById('search-input').value = '';
+}
+
+function render(kw) {
+  const url = buildUrl(kw);
+  document.getElementById('results-kw').innerHTML = 'Kết quả cho: <em>"' + kw + '"</em>';
+  const btn = document.getElementById('shopee-btn');
+  btn.href = url; btn.textContent = 'Mua "' + kw + '" trên Shopee →';
+  const disp = document.getElementById('aff-disp');
+  disp.href = url; disp.textContent = url.length > 55 ? url.slice(0, 52) + '...' : url;
+  document.getElementById('products-grid').innerHTML = demoCards(kw, url);
+  document.getElementById('results-panel').style.display = 'block';
+  if (!cfg.affLink) showToast('⚠️ Chưa có affiliate link — vào Cài đặt để thêm!', 4500);
+}
+
+const IMAP = [
+  [['điện thoại','iphone','samsung','xiaomi','oppo','vivo','realme'], '📱'],
+  [['laptop','macbook','dell','hp','lenovo','asus','acer','máy tính'], '💻'],
+  [['tai nghe','airpod','earphone','headphone','tws'], '🎧'],
+  [['giày','sneaker','dép','sandal','boot'], '👟'],
+  [['áo','quần','váy','đầm','thời trang','hoodie','jacket'], '👕'],
+  [['son','mỹ phẩm','kem','serum','makeup','phấn','mascara','nước hoa'], '💄'],
+  [['đồng hồ','watch'], '⌚'],
+  [['balo','túi','ví','bag'], '🎒'],
+  [['bàn phím','chuột','gaming','màn hình','pc','keyboard'], '⌨️'],
+  [['sách'], '📚'],
+  [['gia dụng','bếp','nồi','chảo','máy xay','lò vi sóng'], '🍳'],
+  [['đồ chơi','lego','búp bê'], '🧸'],
+  [['thể thao','gym','tạ','yoga','bơi'], '🏋️'],
+];
+function icon(kw) {
+  const k = kw.toLowerCase();
+  for (const [ws, ic] of IMAP) if (ws.some(w => k.includes(w))) return ic;
+  return '🛍️';
+}
+const PRICES = [39,59,89,129,189,249,349,499,699,999,1499,2490].map(n => n * 1000);
+const LABELS = ['Chính hãng','Hot Deal','Bán chạy','Cao cấp','Freeship','Flash Sale'];
+
+function demoCards(kw, url) {
+  const ic = icon(kw);
+  return Array.from({length: 6}, (_, i) => {
+    const p = PRICES[Math.floor(Math.random() * PRICES.length)];
+    const s = (Math.floor(Math.random() * 9000) + 200).toLocaleString('vi-VN');
+    return `<a class="product-card" href="${url}" target="_blank">
+      <div class="prod-img"><span>${ic}</span><span class="prod-badge">AFF</span></div>
+      <div class="prod-body">
+        <div class="prod-name">${LABELS[i % LABELS.length]} – ${kw}${i > 0 ? ' loại ' + (i+1) : ''}</div>
+        <div class="prod-price">${p.toLocaleString('vi-VN')}₫</div>
+        <div class="prod-sold">${s} đã bán</div>
+      </div></a>`;
+  }).join('');
+}
+
+function populateForm() {
+  document.getElementById('inp-aff').value  = cfg.affLink  || '';
+  document.getElementById('inp-name').value = cfg.siteName || '';
+  updatePreview();
+}
+
+function updatePreview() {
+  const v = document.getElementById('inp-aff').value.trim();
+  const b = document.getElementById('link-preview');
+  b.className = 'preview';
+  if (!v) { b.classList.add('idle'); b.textContent = 'Dán link affiliate của bạn vào ô trên'; return; }
+  const valid = v.startsWith('https://s.shopee.vn') || v.startsWith('https://shope.ee');
+  if (!valid) {
+    b.classList.add('warn');
+    b.innerHTML = '⚠️ Link nên có dạng <strong>https://s.shopee.vn/...</strong> hoặc <strong>https://shope.ee/...</strong>';
+  } else {
+    b.classList.add('ok');
+    b.innerHTML = '✅ Link hợp lệ! Tracking sẽ dùng: <strong>' + v + '</strong>';
+  }
+}
+
+function saveSettings() {
+  const link = document.getElementById('inp-aff').value.trim();
+  const name = document.getElementById('inp-name').value.trim();
+  if (!link) { showToast('⚠️ Vui lòng nhập affiliate link!'); return; }
+  if (!link.startsWith('http')) { showToast('⚠️ Link không hợp lệ!'); return; }
+  cfg.affLink  = link;
+  cfg.siteName = name || 'ShopDeal';
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch(_) {}
+  document.getElementById('save-success').classList.add('show');
+  refreshStatus();
+  showToast('✅ Đã lưu affiliate link!');
+  setTimeout(() => document.getElementById('save-success').classList.remove('show'), 4000);
+}
+
+let tTimer;
+function showToast(msg, ms = 3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+refreshStatus();
+if (!cfg.affLink)
+  setTimeout(() => showToast('👆 Vào ⚙️ Cài đặt để nhập link s.shopee.vn của bạn!', 5000), 900);
+</script>
+</body>
+</html>
